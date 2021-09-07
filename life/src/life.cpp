@@ -6,10 +6,27 @@
 #include "grid.h"
 #include "lifeutil.h"
 #include <string>
+#include <fstream>
+
+using namespace std;
 int main() {
 
     // TODO: Finish the program!
+	cout << "enter a filename pliss" << endl;
+    string fileName;
+	cin >> fileName;
 
-    std::cout << "Have a nice Life! "  << std::endl;
+	cout << fileName << endl;
+
+	
+    ifstream inputFile;
+	inputFile.open(fileName);
+	string line;
+	while (getline(inputFile, line)) {
+		cout << line << endl;
+	}
+    inputFile.close();;
+    
+    cout << "Have a nice Life! "  << endl;
     return 0;
 }
