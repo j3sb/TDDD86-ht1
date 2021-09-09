@@ -1,6 +1,7 @@
 {
 	"files.associations": {
 		"*.turtleCode": "java",
-		"*.tcc": "cpp"
+		"*.tcc": "cpp",
+		"iostream": "cpp"
 	}
 }
