@@ -1,6 +1,4 @@
-// This is the CPP file you will edit and turn in.
-// Also remove these comments here and add your own.
-// TODO: remove this comment header
+// Algot E. (Alges694) och Jonas B. (jonbo278)
 
 #include <iostream>
 #include "grid.h"
@@ -12,14 +10,16 @@
 #define EMPTY "."
 
 
-bool isEmpty(Grid<bool> grid);
-void showGrid(Grid<bool> grid);
-void advanceGrid(Grid<bool> *grid);
+bool isEmpty(const Grid<bool> &grid);
+void showGrid(const Grid<bool> &grid);
+void advanceGrid(Grid<bool> &grid);
 
 using namespace std;
+
+// Runs life from a text file
 int main() {
 
-    // TODO: Finish the program!
+    // Done: Finish the program!
 	cout << "enter a filename pliss" << endl;
     string fileName;
 	cin >> fileName;
@@ -98,12 +98,12 @@ int main() {
 						cout << "Have a nice Life! "  << endl;
 						return 0;
 					}
-					advanceGrid(&grid);
+					advanceGrid(grid);
 					pause(100);
 				}
 			case 't':
 				showGrid(grid);
-				advanceGrid(&grid);
+				advanceGrid(grid);
 			break;
 			case 'q':
 				cout << "Have a nice Life! "  << endl;
@@ -118,7 +118,8 @@ int main() {
     return 0;
 }
 
-bool isEmpty(Grid<bool> grid){
+// Checks grid for active cells
+bool isEmpty(const Grid<bool>& grid){
 	for(int y = 0; y < grid.numRows(); y++){
 		for(int x = 0; x < grid.numCols(); x++){
 			if(grid.get(y,x)){
@@ -129,7 +130,8 @@ bool isEmpty(Grid<bool> grid){
 	return true;
 }
 
-void showGrid(Grid<bool> grid){
+// Displays the grid in console
+void showGrid(const Grid<bool>& grid){
 	for(int y = 0; y < grid.numRows(); y++){
 		for(int x = 0; x < grid.numCols(); x++){
 			if(grid.get(y,x)){
@@ -144,22 +146,23 @@ void showGrid(Grid<bool> grid){
 	}
 }
 
-void advanceGrid(Grid<bool> *grid){
+// Iterates the grid once
+void advanceGrid(Grid<bool>& grid){
 	// advance grid
-	Grid<bool> tempGrid = Grid<bool>((*grid).numRows(), (*grid).numCols());
-	for(int y = 0; y < (*grid).numRows(); y++){
-		for(int x = 0; x < (*grid).numCols(); x++){
+	Grid<bool> tempGrid = Grid<bool>(grid.numRows(), grid.numCols());
+	for(int y = 0; y < grid.numRows(); y++){
+		for(int x = 0; x < grid.numCols(); x++){
 			// count neighbours
 			int count = 0;
 			for(int y_offset = -1; y_offset <= 1; y_offset++){
 				for(int x_offset = -1; x_offset <= 1; x_offset++){
-					if((*grid).inBounds(y + y_offset, x + x_offset)){
-						count += (*grid).get(y + y_offset, x + x_offset);
+					if(grid.inBounds(y + y_offset, x + x_offset)){
+						count += grid.get(y + y_offset, x + x_offset);
 					}
 				}
 			}
 			// remove 1 count if it was a cell because it also counts with 0,0 offset
-			if((*grid).get(y,x)){
+			if(grid.get(y,x)){
 				count--;
 			}
 
@@ -167,7 +170,7 @@ void advanceGrid(Grid<bool> *grid){
 			if(count <= 1){
 				tempGrid.set(y,x,false);
 			}else if(count == 2){
-				tempGrid.set(y,x,(*grid).get(y,x));
+				tempGrid.set(y,x,grid.get(y,x));
 			}else if(count == 3){
 				tempGrid.set(y,x,true);
 			}
@@ -175,5 +178,5 @@ void advanceGrid(Grid<bool> *grid){
 	}
 	
 	// copy back
-	(*grid) = tempGrid;
+	grid = tempGrid;
 }
