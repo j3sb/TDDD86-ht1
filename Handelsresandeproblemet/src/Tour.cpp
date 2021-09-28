@@ -21,6 +21,7 @@ Tour::~Tour()
 	// TODO: write this member
 	Node *start = path;
 	Node *current = start->next;
+	delete start;
 	while (current != start)
 	{
 		Node *temp = current->next;
