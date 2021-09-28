@@ -1,3 +1,6 @@
+// alges694 och jonbo278
+// Playes a game of hangman against the computer where the computer
+// finds the word furthest from your guesses letter
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -20,16 +23,16 @@ const string ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 int main() {
 	char answer = 'y';
 	while(answer == 'y'){
-
-	playGame();
-	cout << "do you want to play again? [y]es [n]o" << endl;
-	cin >> answer;
+		playGame();
+		cout << "do you want to play again? [y]es [n]o" << endl;
+		cin >> answer;
 	}
     
 	cout << "adjö staben" << endl;
     return 0;
 }
 
+// Initiates a new game of hangman
 void playGame(){
 	    cout << "Welcome to Hangman." << endl;
     ifstream inputFile;
@@ -43,13 +46,6 @@ void playGame(){
 		dictionary[line.size() - 1].push_back(line);
 	}
 	
-	// print dictionary
-	/*
-	for (int i = 0; i < (sizeof(dictionary)/sizeof(*dictionary)); i++)
-	{
-		printVector(dictionary[i]);
-	}
-	*/
     inputFile.close();
 
 	unsigned int wordLength = chooseWordSize(dictionary);
@@ -69,6 +65,7 @@ void playGame(){
 	}
 }
 
+// Shows the guesses and ask for the next one
 void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& maxGuesses, const bool& debug, bool& gameEnded){
 	cout << "Guesses left: " << maxGuesses << endl;
 	cout << "Guesses: ";
@@ -109,6 +106,8 @@ void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& ma
 	}
 }
 
+// searches for the biggest vector with the guesses char in the same position
+// as the words in wordlist, sets wordlist to the new vector
 void partitioning(vector<string>& wordlist, char& guess){
 
 	map<string, vector<string>> partitions;
@@ -119,7 +118,6 @@ void partitioning(vector<string>& wordlist, char& guess){
 		string key = "";
 		for (int j = 0; j < wordlist[i].size(); j++)
 		{
-			//cout << wordlist[i][j] << " == " << guess << endl;
 			if(wordlist[i][j] == guess){
 
 				key += to_string(j);
@@ -130,11 +128,8 @@ void partitioning(vector<string>& wordlist, char& guess){
 		if(partition != partitions.end()){
 
 			partition->second.push_back(wordlist[i]);
-
-			//printVector(partition->second);
 		}
 		else{
-			//partitions.insert(pair<string, vector<string>>(key, {wordlist[i]}));
 			partitions[key] = {wordlist[i]};
 		}
 	}
@@ -148,6 +143,7 @@ void partitioning(vector<string>& wordlist, char& guess){
     }
 }
 
+// return the string to be printed in the terminal from the from a word and the already done guesses
 string guessToString(string& word, const vector<char>& guesses){
 	string temp = "";
 	bool token = false;
@@ -166,6 +162,7 @@ string guessToString(string& word, const vector<char>& guesses){
 	return temp;
 }
 
+// asks the user to choose the length of the word for the game
 unsigned int chooseWordSize(const vector<string> dictionary[]){
 	unsigned int wordLength;
 	cout << "choose a word length" << endl;
@@ -183,6 +180,7 @@ unsigned int chooseWordSize(const vector<string> dictionary[]){
 	return chooseWordSize(dictionary);
 }
 
+// prints a vector with strings in it
 void printVector(const vector<string>& vect){
 	cout << "{";
 	for(vector<string>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it){
@@ -191,7 +189,7 @@ void printVector(const vector<string>& vect){
     cout << "}" << endl;
 }
 
-
+// prints a vector with chars in it
 void printVector(const vector<char>& vect){
 	for(vector<char>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it){
 		cout << *it << ",";

@@ -1,3 +1,5 @@
+// alges694 och jonbo278: Shortest path between 2 words by only changing 1 letter at a time and only using words from the dictionary
+
 #include <fstream>
 #include <iostream>
 #include <string>

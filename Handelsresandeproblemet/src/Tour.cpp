@@ -19,6 +19,14 @@ Tour::Tour()
 Tour::~Tour()
 {
 	// TODO: write this member
+	Node *start = path;
+	Node *current = start->next;
+	while (current != start)
+	{
+		Node *temp = current->next;
+		delete current;
+		current = temp;
+	}
 }
 
 void Tour::show()
