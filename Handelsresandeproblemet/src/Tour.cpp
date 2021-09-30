@@ -48,12 +48,14 @@ void Tour::draw(QGraphicsScene *scene)
 	// TODO: write this member
 	Node *start = path;
 	Node *current = start->next;
-	cout << start->point << endl;
+	Node *last = start;
 	while (current != start)
 	{
-		current->point.drawTo;
+		last->point.drawTo(current->point, scene);
+		last = current;
 		current = current->next;
 	}
+	last->point.drawTo(current->point, scene);
 }
 
 int Tour::size()
