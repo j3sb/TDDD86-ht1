@@ -8,103 +8,110 @@
 #include <unordered_set>
 using namespace std;
 
-stack<string> wordChain(const string& start, const string& end, unordered_set<string>& dictionary);
-vector<string> getNeighbours(const string& currentWord, unordered_set<string>& dictionary);
-string replaceLetter(const string& input, const char& letter, const int& index);
-void printVector(const vector<string>& vector);
-
+void wordChain(const string &start, const string &end, unordered_set<string> &dictionary, stack<string> &answer);
+void getNeighbours(const string &currentWord, unordered_set<string> &dictionary, vector<string> &neighbours);
+string replaceLetter(const string &input, const char &letter, const int &index);
+void printVector(const vector<string> &vector);
 
 #define FILENAME "dictionary.txt"
 
 const string ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-int main() {
-    cout << "Welcome to TDDD86 Word Chain." << endl;
-    cout << "If you give me two English words, I will transform the" << endl;
-    cout << "first into the second by changing one letter at a time." << endl;
-    cout << endl;
+int main()
+{
+	cout << "Welcome to TDDD86 Word Chain." << endl;
+	cout << "If you give me two English words, I will transform the" << endl;
+	cout << "first into the second by changing one letter at a time." << endl;
+	cout << endl;
 
 	// read text file into an array
-    ifstream inputFile;
+	ifstream inputFile;
 	inputFile.open(FILENAME);
 	string line;
 	unordered_set<string> dictionary;
-	while (getline(inputFile, line)) {
+	while (getline(inputFile, line))
+	{
 		dictionary.insert(line);
 	}
 
-    inputFile.close();
-    
-    // Get words from user
-    cout << "Please type two words: ";
-    string start;
-    string end;
-    cin >> start;
-    cin >> end;
-	cout << "start word: " << start << "\nend word: " << end << endl;
-	
-	stack<string> answer = wordChain(start, end, dictionary);
+	inputFile.close();
 
-	while(!answer.empty()){
+	// Get words from user
+	cout << "Please type two words: ";
+	string start;
+	string end;
+	cin >> start;
+	cin >> end;
+	cout << "start word: " << start << "\nend word: " << end << endl;
+
+	stack<string> answer;
+	wordChain(start, end, dictionary, answer);
+
+	while (!answer.empty())
+	{
 		cout << answer.top() << " -> ";
 		answer.pop();
 	}
-    
 
-    return 0;
+	return 0;
 }
 
-
 // Builds the smallest wordchain with one letter switched between words
-stack<string> wordChain(const string& start, const string& end, unordered_set<string>& dictionary){
+void wordChain(const string &start, const string &end, unordered_set<string> &dictionary, stack<string> &answer)
+{
 	// initialise queue
 	queue<stack<string>> queue;
 	stack<string> initialStack;
 	initialStack.push(start);
 	queue.push(initialStack);
-	
-    while(!queue.empty()){
+
+	while (!queue.empty())
+	{
 		stack<string> activeStack = queue.front();
-        queue.pop();
-		if(activeStack.top() == end){
-			return activeStack;
+		queue.pop();
+		if (activeStack.top() == end)
+		{
+			answer = activeStack;
 		}
-		else{
-            vector<string> neighbours = getNeighbours(activeStack.top(), dictionary);
+		else
+		{
+			vector<string> neighbours;
+			getNeighbours(activeStack.top(), dictionary, neighbours);
 			for (int i = 0; i < neighbours.size(); i++)
 			{
 				stack<string> copyStack = activeStack;
 				copyStack.push(neighbours[i]);
 				queue.push(copyStack);
 			}
-        }
-    }
+		}
+	}
 }
 
 // returns a vector of all neighbours of the currentWord and removes it from the dictionary
-vector<string> getNeighbours(const string& currentWord, unordered_set<string>& dictionary){
+void getNeighbours(const string &currentWord, unordered_set<string> &dictionary, vector<string> &neighbours)
+{
 	vector<string> potentionalNeighbours;
-    
-    for (int i = 0; i < currentWord.size(); i++)
+
+	for (int i = 0; i < currentWord.size(); i++)
 	{
 		for (int j = 0; j < ALPHABET.size(); j++)
 		{
 			// prevent duplicates
-            if(currentWord[i] != ALPHABET[j]){
+			if (currentWord[i] != ALPHABET[j])
+			{
 				potentionalNeighbours.push_back(replaceLetter(currentWord, ALPHABET[j], i));
 			}
 		}
 	}
-	
-	vector<string> neighbours;
 
 	for (int i = 0; i < potentionalNeighbours.size(); i++)
 	{
 		auto it = dictionary.find(potentionalNeighbours[i]);
-		if(it != dictionary.end()){
+		if (it != dictionary.end())
+		{
 			neighbours.push_back(potentionalNeighbours[i]);
 			dictionary.erase(it);
-			
+
 			// remove element in constant time complexity
 			// move to last element
 			potentionalNeighbours[i] = potentionalNeighbours.back();
@@ -113,14 +120,11 @@ vector<string> getNeighbours(const string& currentWord, unordered_set<string>& d
 			continue;
 		}
 	}
-
-	//printVector(neighbours);
-	
-	return neighbours;
 }
 
 // replaces the char at position index with the char letter
-string replaceLetter(const string& input, const char& letter, const int& index){
+string replaceLetter(const string &input, const char &letter, const int &index)
+{
 	string temp = input;
 
 	temp[index] = letter;
@@ -128,10 +132,12 @@ string replaceLetter(const string& input, const char& letter, const int& index){
 }
 
 // print each element in a vector<string>
-void printVector(const vector<string>& vect){
+void printVector(const vector<string> &vect)
+{
 	cout << "{";
-	for(vector<string>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it){
+	for (vector<string>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it)
+	{
 		cout << *it << ",";
 	}
-    cout << "}" << endl;
+	cout << "}" << endl;
 }

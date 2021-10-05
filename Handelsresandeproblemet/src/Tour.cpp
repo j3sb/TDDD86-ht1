@@ -12,27 +12,25 @@
 
 Tour::Tour()
 {
-	// TODO: write this member
 	path = nullptr;
 }
 
 Tour::~Tour()
 {
-	// TODO: write this member
 	Node *start = path;
 	Node *current = start->next;
-	delete start;
 	while (current != start)
 	{
 		Node *temp = current->next;
 		delete current;
 		current = temp;
 	}
+	delete start;
 }
 
 void Tour::show()
 {
-	// TODO: write this member
+	cout << "Tour distance: " << distance() << endl;
 	Node *start = path;
 	Node *current = start->next;
 	cout << start->point << endl;
@@ -45,7 +43,6 @@ void Tour::show()
 
 void Tour::draw(QGraphicsScene *scene)
 {
-	// TODO: write this member
 	Node *start = path;
 	Node *current = start->next;
 	Node *last = start;
@@ -60,6 +57,7 @@ void Tour::draw(QGraphicsScene *scene)
 
 int Tour::size()
 {
+
 	Node *start = path;
 	Node *current = start->next;
 
@@ -92,9 +90,15 @@ void Tour::insertAfter(Point &p, Node &after)
 	after.next = new Node(p, next);
 }
 
+void Tour::removeAfter(Node &after)
+{
+	Node *next = after.next;
+	after.next = next->next;
+	delete next;
+}
+
 void Tour::insertNearest(Point p)
 {
-	// TODO: write this member
 	if (path == nullptr)
 	{
 		path = new Node(p, nullptr); // create object to get address
@@ -103,7 +107,7 @@ void Tour::insertNearest(Point p)
 	}
 
 	Node *nearest;
-	double minDist; // get the biggest number possible
+	double minDist;
 	Node *start = path;
 	Node *current = start->next;
 
@@ -126,5 +130,96 @@ void Tour::insertNearest(Point p)
 
 void Tour::insertSmallest(Point p)
 {
-	// TODO: write this member
+	if (path == nullptr)
+	{
+		path = new Node(p, nullptr); // create object to get address
+		path->next = path;
+		return;
+	}
+
+	// loop over path
+	// insert p after current
+	// measure distance of path
+	// save if pb
+	// remove p
+
+	// insert p were it was best
+
+	Node *best;
+	double minDist;
+	double beforeDist;
+	Node *start = path;
+	Node *current = start->next;
+
+	beforeDist = start->point.distanceTo(start->next->point);
+	insertAfter(p, *start);
+	best = start;
+	minDist = start->point.distanceTo(start->next->point) + start->next->point.distanceTo(start->next->next->point) - beforeDist;
+	removeAfter(*start);
+
+	while (current != start)
+	{
+		beforeDist = current->point.distanceTo(current->next->point);
+		insertAfter(p, *current);
+		// 3 - 2 punkter
+		double currentDist = current->point.distanceTo(current->next->point) + current->next->point.distanceTo(current->next->next->point) - beforeDist;
+		if (currentDist < minDist)
+		{
+			best = current;
+			minDist = currentDist;
+		}
+		removeAfter(*current);
+		current = current->next;
+	}
+
+	insertAfter(p, *best);
 }
+
+
+void Tour::insertMagic(Point p)
+{
+	if (path == nullptr)
+	{
+		path = new Node(p, nullptr); // create object to get address
+		path->next = path;
+		return;
+	}
+
+	// loop over path
+	// insert p after current
+	// measure distance of path
+	// save if pb
+	// remove p
+
+	// insert p were it was best
+
+	Node *best;
+	double minDist;
+	double beforeDist;
+	Node *start = path;
+	Node *current = start->next;
+
+	beforeDist = current->point.distanceTo(current->next->point);
+	insertAfter(p, *start);
+	best = start;
+	minDist = current->point.distanceTo(current->next->point) + current->next->point.distanceTo(current->next->next->point) - beforeDist;
+	removeAfter(*start);
+
+	while (current != start)
+	{
+		beforeDist = current->point.distanceTo(current->next->point);
+		insertAfter(p, *current);
+		// 3 - 2 punkter
+		double currentDist = current->point.distanceTo(current->next->point) + current->next->point.distanceTo(current->next->next->point) - beforeDist;
+		if (currentDist < minDist)
+		{
+			best = current;
+			minDist = currentDist;
+		}
+		removeAfter(*current);
+		current = current->next;
+	}
+
+	insertAfter(p, *best);
+}
+

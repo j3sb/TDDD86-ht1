@@ -21,11 +21,14 @@ public:
 	double distance();				  // return the total distance of the tour
 	void insertNearest(Point p);	  // insert p using nearest neighbor heuristic	0->1->4 --3-- ->  0->1->4->3
 	void insertSmallest(Point p);	  // insert p using smallest increase heuristic	0->1->4 --3-- ->  3->0->1->4 -> 0->3->1->4 -> 0->1->4->3 -> 0->1->3->4
+	void insertMagic(Point p);	  // idk why but this gets better results than insertSmallest
 
 private:
 	Node *path;
 
-	void insertAfter(Point &p, Node &after); // inserts new node, p, after 'after'
+	void insertAfter(Point &p, Node &after); 	// inserts new node, p, after 'after'
+
+	void removeAfter(Node &after); 				// removes the node after "after"
 };
 
 #endif // TOUR_H
