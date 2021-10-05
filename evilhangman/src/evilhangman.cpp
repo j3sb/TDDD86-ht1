@@ -9,44 +9,49 @@
 #include <map>
 using namespace std;
 
-void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& maxGuesses, const bool& debug, bool& gameEnded);
-unsigned int chooseWordSize(const vector<string> dictionary[] );
-void printVector(const vector<string>& vect);
-void printVector(const vector<char>& vect);
-string guessToString(string& word, const vector<char>& guesses);
-void partitioning(vector<string>& wordlist, char& guess);
+void gameTick(vector<string> &wordlist, vector<char> &guesses, unsigned int &maxGuesses, const bool &debug, bool &gameEnded);
+unsigned int chooseWordSize(const vector<string> dictionary[]);
+void printVector(const vector<string> &vect);
+void printVector(const vector<char> &vect);
+string guessToString(string &word, const vector<char> &guesses);
+void partitioning(vector<string> &wordlist, char &guess, const unsigned int &maxGuesses);
 void playGame();
-#define FILENAME 	"dictionary.txt"
-#define MAXWORDSIZE	29
+
+#define FILENAME "di.txt"
+#define MAXWORDSIZE 29
 const string ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-int main() {
+int main()
+{
 	char answer = 'y';
-	while(answer == 'y'){
+	while (answer == 'y')
+	{
 		playGame();
 		cout << "do you want to play again? [y]es [n]o" << endl;
 		cin >> answer;
 	}
-    
+
 	cout << "adjö staben" << endl;
-    return 0;
+	return 0;
 }
 
 // Initiates a new game of hangman
-void playGame(){
-	    cout << "Welcome to Hangman." << endl;
-    ifstream inputFile;
+void playGame()
+{
+	cout << "Welcome to Hangman." << endl;
+	ifstream inputFile;
 	inputFile.open(FILENAME);
 	string line;
 	// vector[0] -> l = 1, vector[1] -> l = 2...
 	// max word size in dictionary.txt is 29
 	vector<string> dictionary[MAXWORDSIZE];
 	int max = 0;
-	while (getline(inputFile, line)) {
+	while (getline(inputFile, line))
+	{
 		dictionary[line.size() - 1].push_back(line);
 	}
-	
-    inputFile.close();
+
+	inputFile.close();
 
 	unsigned int wordLength = chooseWordSize(dictionary);
 
@@ -60,13 +65,15 @@ void playGame(){
 
 	vector<char> guesses;
 	bool gameEnded = false;
-	while(!gameEnded){
+	while (!gameEnded)
+	{
 		gameTick(dictionary[wordLength - 1], guesses, maxGuesses, debug, gameEnded);
 	}
 }
 
 // Shows the guesses and ask for the next one
-void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& maxGuesses, const bool& debug, bool& gameEnded){
+void gameTick(vector<string> &wordlist, vector<char> &guesses, unsigned int &maxGuesses, const bool &debug, bool &gameEnded)
+{
 	cout << "Guesses left: " << maxGuesses << endl;
 	cout << "Guesses: ";
 	printVector(guesses);
@@ -74,32 +81,39 @@ void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& ma
 	string foundLetters = guessToString(wordlist[0], guesses);
 	cout << foundLetters << endl;
 
-	if(foundLetters.find("-") == std::string::npos){
+	if (foundLetters.find("-") == std::string::npos)
+	{
 		cout << "You win >:(" << endl;
 		gameEnded = true;
 	}
-	else{
+	else
+	{
 		// make a guess
 		string currentGuess;
-		while(
-		(currentGuess.size() != 1 || find(guesses.begin(), guesses.end(), currentGuess[0]) != guesses.end()) ||
-		ALPHABET.find(currentGuess) == string::npos){
+		while (
+			(currentGuess.size() != 1 || find(guesses.begin(), guesses.end(), currentGuess[0]) != guesses.end()) ||
+			ALPHABET.find(currentGuess) == string::npos)
+		{
 			cout << "Enter ONE new guess: " << endl;
 			cin >> currentGuess;
 		}
 		guesses.push_back(currentGuess[0]);
-		
-		partitioning(wordlist, currentGuess[0]);
+
+		partitioning(wordlist, currentGuess[0], maxGuesses);
 		// remove guess if wrong letter has been guessed
-		if(find(wordlist[0].begin(), wordlist[0].end(), currentGuess[0]) == wordlist[0].end()){
+		if (find(wordlist[0].begin(), wordlist[0].end(), currentGuess[0]) == wordlist[0].end())
+		{
 			maxGuesses--;
 		}
-		if(maxGuesses == 0){
+		if (maxGuesses == 0)
+		{
 			gameEnded = true;
 			cout << "You lost >:) hehe" << endl;
 		}
-		else{
-			if(debug){
+		else
+		{
+			if (debug)
+			{
 				cout << "size of wordlist: " << wordlist.size() << endl;
 			}
 		}
@@ -108,53 +122,66 @@ void gameTick(vector<string>& wordlist, vector <char>& guesses, unsigned int& ma
 
 // searches for the biggest vector with the guesses char in the same position
 // as the words in wordlist, sets wordlist to the new vector
-void partitioning(vector<string>& wordlist, char& guess){
-
+void partitioning(vector<string> &wordlist, char &guess, const unsigned int &maxGuesses)
+{
 	map<string, vector<string>> partitions;
-	
+
 	for (int i = 0; i < wordlist.size(); i++)
 	{
-
 		string key = "";
 		for (int j = 0; j < wordlist[i].size(); j++)
 		{
-			if(wordlist[i][j] == guess){
-
+			if (wordlist[i][j] == guess)
+			{
 				key += to_string(j);
 			}
 		}
 
 		auto partition = partitions.find(key);
-		if(partition != partitions.end()){
-
+		if (partition != partitions.end())
+		{
 			partition->second.push_back(wordlist[i]);
 		}
-		else{
+		else
+		{
 			partitions[key] = {wordlist[i]};
 		}
 	}
-	
+
+	// check if there is only one life left and get evil if there is (:<
+	if(maxGuesses == 1 && partitions[""].size() != 0){
+		wordlist = partitions[""];
+		return;
+	}
+
 	// get biggest partition
 	wordlist = {};
-	for (auto it = partitions.begin(); it != partitions.end(); ++it) {
-        if(it->second.size() > wordlist.size()){
+	for (auto it = partitions.begin(); it != partitions.end(); ++it)
+	{
+		if (it->second.size() > wordlist.size())
+		{
 			wordlist = it->second;
 		}
-    }
+	}
 }
 
 // return the string to be printed in the terminal from the from a word and the already done guesses
-string guessToString(string& word, const vector<char>& guesses){
+string guessToString(string &word, const vector<char> &guesses)
+{
 	string temp = "";
 	bool token = false;
-	for (char& c : word){
-		for(vector<char>::const_iterator it = guesses.cbegin(); it != guesses.cend(); ++it){
-			if(c == *it){
+	for (char &c : word)
+	{
+		for (vector<char>::const_iterator it = guesses.cbegin(); it != guesses.cend(); ++it)
+		{
+			if (c == *it)
+			{
 				temp += c;
 				token = true;
 			}
 		}
-		if(!token){
+		if (!token)
+		{
 			temp += "-";
 		}
 		token = false;
@@ -163,16 +190,22 @@ string guessToString(string& word, const vector<char>& guesses){
 }
 
 // asks the user to choose the length of the word for the game
-unsigned int chooseWordSize(const vector<string> dictionary[]){
+unsigned int chooseWordSize(const vector<string> dictionary[])
+{
 	unsigned int wordLength;
 	cout << "choose a word length" << endl;
 	cin >> wordLength;
-	if(wordLength > MAXWORDSIZE){
+	if (wordLength > MAXWORDSIZE)
+	{
 		cout << "word is too long" << endl;
 		return chooseWordSize(dictionary);
-	}else if(dictionary[wordLength - 1].size() > 0){
+	}
+	else if (dictionary[wordLength - 1].size() > 0)
+	{
 		return wordLength;
-	}else{
+	}
+	else
+	{
 		cout << "there are no words of length " << wordLength << endl;
 		return chooseWordSize(dictionary);
 	}
@@ -181,17 +214,21 @@ unsigned int chooseWordSize(const vector<string> dictionary[]){
 }
 
 // prints a vector with strings in it
-void printVector(const vector<string>& vect){
+void printVector(const vector<string> &vect)
+{
 	cout << "{";
-	for(vector<string>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it){
+	for (vector<string>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it)
+	{
 		cout << *it << ",";
 	}
-    cout << "}" << endl;
+	cout << "}" << endl;
 }
 
 // prints a vector with chars in it
-void printVector(const vector<char>& vect){
-	for(vector<char>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it){
+void printVector(const vector<char> &vect)
+{
+	for (vector<char>::const_iterator it = vect.cbegin(); it != vect.cend(); ++it)
+	{
 		cout << *it << ",";
 	}
 	cout << endl;
