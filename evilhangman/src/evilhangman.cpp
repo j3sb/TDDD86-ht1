@@ -162,8 +162,7 @@ void partitioning(vector<string> &wordlist, char &guess, const vector<char> &gue
 		int partitionsSmallest = partitioningGuesses(it->second, guesses);
 		// keep biggest worstcase partition and if equal keep the biggest partition out of the 2
 		if ((partitionsSmallest > partitionBest) ||
-		(partitionsSmallest == partitionBest && partitions[it->first].size() > partitions[partitionKey].size())
-		)
+			(partitionsSmallest == partitionBest && partitions[it->first].size() > partitions[partitionKey].size()))
 		{
 			partitionBest = partitionsSmallest;
 			partitionKey = it->first;
@@ -190,6 +189,8 @@ void partitioning(vector<string> &wordlist, char &guess, const vector<char> &gue
 	*/
 }
 
+
+// returns the biggest partition that is the result of the guess that made the smallest partition
 int partitioningGuesses(const vector<string> &wordlist, const vector<char> &guesses)
 {
 	map<string, vector<string>> partitions;
@@ -200,9 +201,9 @@ int partitioningGuesses(const vector<string> &wordlist, const vector<char> &gues
 		if (find(guesses.begin(), guesses.end(), letter) == guesses.end())
 		{
 			partitions.clear();
-			cout << "partitioning ";
-			printVector(wordlist);
-			cout << " with letter " << letter << endl;
+			//cout << "partitioning ";
+			//printVector(wordlist);
+			//cout << " with letter " << letter << endl;
 			for (int i = 0; i < wordlist.size(); i++)
 			{
 
@@ -240,14 +241,15 @@ int partitioningGuesses(const vector<string> &wordlist, const vector<char> &gues
 					partitionWorst = it->second.size();
 				}
 			}
-			if(partitionWorst < smallestBiggestParitition){
-				cout << letter << " has worst with " << partitionWorst << endl;
+			if (partitionWorst < smallestBiggestParitition)
+			{
+				//cout << letter << " has worst with " << partitionWorst << endl;
 				smallestBiggestParitition = partitionWorst;
 			}
 		}
 	}
 
-	cout << "worst: " << smallestBiggestParitition << endl;
+	//cout << "worst: " << smallestBiggestParitition << endl;
 
 	return smallestBiggestParitition;
 }
