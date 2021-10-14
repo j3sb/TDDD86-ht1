@@ -1,4 +1,4 @@
-// FAILS TEST 3 IDK WHY
+// completes all the tests in 1.2-1.3 seconds
 
 #include <iostream>
 #include <unordered_set>
@@ -7,14 +7,14 @@
 
 using namespace std;
 
-void print(vector<unordered_set<int>> list, vector<int> where)
+void print(vector<unordered_set<long long>> list, vector<long long> where)
 {
 	for (size_t i = 0; i < list.size(); i++)
 	{
 		cout << "{";
 		std::copy(list[i].begin(),
 				  list[i].end(),
-				  std::ostream_iterator<int>(std::cout, ","));
+				  std::ostream_iterator<long long>(std::cout, ","));
 		cout << "},";
 	}
 	cout << endl;
@@ -29,11 +29,11 @@ void print(vector<unordered_set<int>> list, vector<int> where)
 int main(void)
 {
 	// list of sets
-	vector<unordered_set<int>> list;
+	vector<unordered_set<long long>> list;
 	// keeps track of where which number is in list
-	vector<int> where;
-	int a, b, c;
-	int n, m;
+	vector<long long> where;
+	long long a, b, c;
+	long long n, m;
 
 	while (cin >> n >> m)
 	{
@@ -41,9 +41,9 @@ int main(void)
 		where.clear();
 		list.clear();
 		where.push_back(-1);
-		for (int i = 1; i <= n; i++)
+		for (long long i = 1; i <= n; i++)
 		{
-			unordered_set<int> temp;
+			unordered_set<long long> temp;
 			temp.insert(i);
 			list.push_back(temp);
 			where.push_back(i - 1);
@@ -62,10 +62,10 @@ int main(void)
 					continue;
 				}
 
-				unordered_set<int> *first;
+				unordered_set<long long> *first;
 				first = &list[where[b]];
 
-				unordered_set<int> *second;
+				unordered_set<long long> *second;
 				second = &list[where[c]];
 
 				// choose shortest for fastest copying
@@ -99,13 +99,13 @@ int main(void)
 					continue;
 				}
 
-				unordered_set<int> *first;
+				unordered_set<long long> *first;
 				first = &list[where[b]];
 
 				auto el = first->find(b);
 				first->erase(el);
 
-				unordered_set<int> *second;
+				unordered_set<long long> *second;
 				second = &list[where[c]];
 
 				second->insert(b);
@@ -114,7 +114,7 @@ int main(void)
 			else if (a == 3)
 			{
 				// calc sum
-				int sum = 0;
+				long long sum = 0;
 				for (const auto &val : list[where[b]])
 				{
 					sum += val;
