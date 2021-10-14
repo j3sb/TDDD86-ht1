@@ -1,0 +1,1 @@
+g++ ./almost_union-find.cpp && ./a.out
