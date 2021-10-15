@@ -25,8 +25,9 @@ public:
      */
     GameState(int numberOfRobots);
 
-    ~GameState() = default;
+    ~GameState();
 
+	Gamestate* clone() const;
 
     /*
      * Clear and redraw entire playing field
@@ -79,8 +80,8 @@ public:
     Point getHeroAsPoint () const;
 
 private:
-    std::vector<Robot> robots;  // the robots
-    std::vector<Junk> junks;    // robots that have turned to junk
+    std::vector<Robot*> robots;  // the robots
+    //std::vector<Junk> junks;    // robots that have turned to junk
     Hero hero;                  // the hero
 
     // private helpers
