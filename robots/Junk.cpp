@@ -33,6 +33,6 @@ void Junk::draw(QGraphicsScene *scene) const
 					  QPen(), QBrush(JUNK_COLOR));
 }
 
-Robot* Junk::clone() const{
+Junk* Junk::clone() const{
 	return new Junk(*this);
 }

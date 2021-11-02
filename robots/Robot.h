@@ -14,7 +14,9 @@ class Robot : public Unit
 	bool crashed = false;
 
 public:
+	// default constructor
 	Robot () = default;
+	// uses Unit's constructor
 	Robot(const Point &p) : Unit(p) {}
 	/*
      * did not crash yet
@@ -35,6 +37,8 @@ public:
     * Draws this robot onto the given QGraphicsScene.
     */
 	virtual void draw(QGraphicsScene *scene) const;
+	// Returns a clone of this robot
+	Robot* clone()const;
 };
 
 #endif // ROBOT_H

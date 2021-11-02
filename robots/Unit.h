@@ -26,6 +26,7 @@ public:
     */
     Unit(const Point& p);
 
+	// virtual desconstructor
     virtual ~Unit(){}
 
     /*
@@ -55,6 +56,7 @@ public:
     */
     double distanceTo(const Unit& u) const;
 
+	// draws the unit. has no implementation in this class
 	virtual void draw(QGraphicsScene *scene);
 	
 private:

@@ -24,10 +24,15 @@ public:
      * overlapping hero and numberOfRobots robots
      */
     GameState(int numberOfRobots);
+    
+	// copy constructor
+    GameState(const GameState& oldState);
 
+	// destructor
     ~GameState();
-
-	Gamestate* clone() const;
+    
+    // Asign operator overloading to set new copies
+	GameState& operator=(const GameState& oldState);
 
     /*
      * Clear and redraw entire playing field

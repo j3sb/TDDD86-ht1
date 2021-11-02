@@ -11,7 +11,7 @@
 
 GameState::GameState(int numberOfRobots)
 {
-	std::cout << numberOfRobots << std::endl;
+	//std::cout << numberOfRobots << std::endl;
 	// std::cout << "creating robots" << std::endl;
 	for (int i = 0; i < numberOfRobots; i++)
 	{
@@ -31,33 +31,35 @@ GameState::GameState(int numberOfRobots)
 
 GameState::~GameState()
 {
-	std::cout << robots.size() << std::endl;
-	// for (auto &robot : robots)
-	// {
-	// 	delete robot;
-	// }
+	//std::cout << robots.size() << std::endl;
+
 	for (size_t i = 0; i < robots.size(); i++)
 	{
-		std::cout << i << std::endl;
+		//std::cout << i << std::endl;
 		delete robots[i];
 	}
-	std::cout << "clearing" << std::endl;
+	//std::cout << "clearing" << std::endl;
 	robots.clear();
-	std::cout << "after clearing" << std::endl;
-}
-
-Gamestate *clone()
-{
-	return GameState{*this};
+	//std::cout << "after clearing" << std::endl;
 }
 
 GameState::GameState(const GameState& oldState){
-	
+	hero = oldState.hero;
+	for(auto robot: oldState.robots){
+		robots.push_back(robot->clone());
+	}
 }
 
-GameState& GameState::operator=(const GameState& g)
+GameState& GameState::operator=(const GameState& oldState)
 {
+	if (this != &oldState){
+		hero = oldState.hero;
 
+		for(auto robot: oldState.robots){
+			robots.push_back(robot->clone());
+		}
+	}
+	return *this;
 }
 
 void GameState::draw(QGraphicsScene *scene) const
@@ -119,7 +121,7 @@ int GameState::countJustCrashed() const
 
 void GameState::junkTheCrashed()
 {
-	std::cout << "before" << robots.size() << std::endl;
+	// std::cout << "before" << robots.size() << std::endl;
 	for (unsigned i = 0; i < robots.size(); ++i)
 	{
 		if (robots[i]->justCrashed())
@@ -130,7 +132,7 @@ void GameState::junkTheCrashed()
 			robots.pop_back();
 		}
 	}
-	std::cout << "after" << robots.size() << std::endl;
+	// std::cout << "after" << robots.size() << std::endl;
 }
 
 bool GameState::stillLiveRobots() const
