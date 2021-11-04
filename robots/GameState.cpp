@@ -55,9 +55,17 @@ GameState& GameState::operator=(const GameState& oldState)
 	if (this != &oldState){
 		hero = oldState.hero;
 
-		for(auto robot: oldState.robots){
-			robots.push_back(robot->clone());
+
+		for(int i = 0; i < robots.size(); i++){
+			delete(robots[i]);
 		}
+
+		robots.clear();
+
+		for(int i = 0; i < oldState.robots.size(); i++){
+			robots.push_back(oldState.robots[i]->clone());
+		}
+		
 	}
 	return *this;
 }
