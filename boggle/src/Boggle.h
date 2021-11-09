@@ -10,21 +10,31 @@
 #include <iostream>
 #include <string>
 #include <vector>
-// TODO: include any other header files you need
 
 using namespace std;
 
-class Boggle {
+class Boggle
+{
 public:
-    const string DICTIONARY_FILE = "EnglishWords.dat";
-    const int MIN_WORD_LENGTH = 4;
-    const int BOARD_SIZE = 4;
+	const string DICTIONARY_FILE = "EnglishWords.dat";
+	const int MIN_WORD_LENGTH = 4;
+	const int BOARD_SIZE = 4;
 
-    // TODO: decide the public member functions and declare them
+	void setupBoard(); // shuffles a new game of Boggle
 
+	vector<pair<int, int>> getNeighbours(const int x, const int y); // returns the neighbours to the cell
+
+	char getCell(const int x, const int y); // returns value of board on index [y][x]
+
+	void show(); // prints the board to the console
 private:
-    // TODO: decide the private member variables/functions and declare them
-	Vector<Vector<char>> board;
+	vector<vector<char>> board;
+	/*
+	abcd
+	efgh
+	ijkl
+	mnop
+	*/
 };
 
 #endif
