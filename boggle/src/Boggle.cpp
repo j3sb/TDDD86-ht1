@@ -20,6 +20,8 @@ static string CUBES[NUM_CUBES] = { // the letters on all 6 sides of every cube
 	"DISTTY", "EEGHNW", "EEINSU", "EHRTVW",
 	"EIOSST", "ELRTTY", "HIMNQU", "HLNNRZ"};
 
+// static const vector<pair<int, int>> defaultActive = {pair<int, int>}
+
 void Boggle::setupBoard()
 {
 	board.clear();
@@ -74,7 +76,7 @@ void Boggle::show()
 	}
 }
 
-vector<pair<int, int>> Boggle::getNeighbours(const int x, const int y)
+vector<pair<int, int>> Boggle::getNeighbours(const int &x, const int &y) const
 {
 	vector<pair<int, int>> neighbours;
 	for (int i = -1; i <= 1; i++)
@@ -95,7 +97,45 @@ vector<pair<int, int>> Boggle::getNeighbours(const int x, const int y)
 	return neighbours;
 }
 
-char Boggle::getCell(const int x, const int y)
+char Boggle::getCell(const int &x, const int &y) const
 {
 	return board[y][x];
+}
+
+bool Boggle::isWordPossible(const string &word) const
+{
+	vector<pair<int, int>> activeCells;
+	vector<pair<int, int>> markedCells;
+	for (int y = 0; y < board.size(); y++)
+	{
+		for (int x = 0; x < board.size(); x++)
+		{
+			activeCells.push_back(pair<int, int>(x, y));
+		}
+	}
+	return isWordPossible(word, activeCells, markedCells);
+}
+
+bool Boggle::isWordPossible(const string &word, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells) const
+{
+	char c = word[0];
+	for (pair<int, int> cell : activeCells)
+	{
+		if (getCell(cell.first, cell.second) == c && find(markedCells.begin(), markedCells.end(), cell) == markedCells.end())
+		{
+
+			markedCells.push_back(cell);
+
+			string newWord = word.substr(1, word.size() - 1);
+			if (isWordPossible(newWord,
+							   getNeighbours(cell.first, cell.second),
+							   markedCells))
+			{
+				return true;
+			}
+
+			markedCells.pop_back();
+		}
+	}
+	return false;
 }

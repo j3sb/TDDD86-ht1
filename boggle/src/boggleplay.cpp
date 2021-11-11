@@ -48,10 +48,14 @@ vector<string> getHumanInput(const Boggle &boggle)
 			find(answers.begin(), answers.end(), line) == answers.end() &&
 			dictionary.contains(line))
 		{
+			
 			// is word possible? **
-			// add to answers
-			answers.push_back(line);
-			cout << "added " << line << endl;
+			if (boggle.isWordPossible(line))
+			{
+				// add to answers
+				answers.push_back(line);
+				cout << "added " << line << endl;
+			}
 		}
 	}
 

@@ -10,6 +10,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 using namespace std;
 
@@ -22,11 +23,14 @@ public:
 
 	void setupBoard(); // shuffles a new game of Boggle
 
-	vector<pair<int, int>> getNeighbours(const int x, const int y); // returns the neighbours to the cell
+	vector<pair<int, int>> getNeighbours(const int &x, const int &y) const; // returns the neighbours to the cell
 
-	char getCell(const int x, const int y); // returns value of board on index [y][x]
+	char getCell(const int &x, const int &y) const; // returns value of board on index [y][x]
 
 	void show(); // prints the board to the console
+
+	bool isWordPossible(const string &word) const;
+
 private:
 	vector<vector<char>> board;
 	/*
@@ -35,6 +39,8 @@ private:
 	ijkl
 	mnop
 	*/
+
+	bool isWordPossible(const string &word, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells) const;
 };
 
 #endif
