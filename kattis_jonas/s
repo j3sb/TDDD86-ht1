@@ -1,1 +1,1 @@
-g++ ./CD.cpp && ./a.out
+g++ ./closest_sums.cpp && ./a.out
