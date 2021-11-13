@@ -1,38 +1,33 @@
-#include <map>
+#include <unordered_map>
 #include <string>
 #include <iostream>
-#include <cstring>
 
 using namespace std;
-map<string, string> dict;
 
-void init()
+int main()
 {
-	dict = map<string, string>();
-	string english, key;
+	ios_base::sync_with_stdio(false);
+	cin.tie(NULL);
+
+	unordered_map<string, string> dict = unordered_map<string, string>();
 	string line;
 	while (getline(cin, line) && line != "")
 	{
 		int index = line.find(" ");
-		english = line.substr(0, index);
-		key = line.substr(index + 1, line.size() - 1);
-		dict[key] = english;
-		//cout << "got " << key << english << endl;
+		dict[line.substr(index + 1, line.size() - 1)] = line.substr(0, index);
 	}
-}
 
-int main(void)
-{
-
-	init();
-	//cout << "end of init" << endl;
 	string word;
-	while (cin >> word)
+	string output;
+	while (getline(cin, word))
 	{
-		string output = dict[word];
-		if(output == ""){
-			output = "eh";
+		output = dict[word];
+		if (output == "")
+		{
+			cout << "eh\n";
+			continue;
 		}
-		cout << output << endl;
+		cout << output << '\n';
 	}
+	cout << endl;
 }

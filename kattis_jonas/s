@@ -1,1 +1,1 @@
-g++ ./babelfish.cpp && ./a.out
+g++ ./CD.cpp && ./a.out

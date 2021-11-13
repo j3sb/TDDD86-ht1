@@ -28,6 +28,9 @@ void print(vector<unordered_set<long long>> list, vector<long long> where)
 
 int main(void)
 {
+	ios_base::sync_with_stdio(false);
+	cin.tie(NULL);
+	
 	// list of sets
 	vector<unordered_set<long long>> list;
 	// keeps track of where which number is in list
