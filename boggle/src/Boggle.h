@@ -1,8 +1,4 @@
-// This is the .h file you will edit and turn in.
-// We have provided a minimal skeleton for you,
-// but you must finish it as described in the spec.
-// Also remove these comments here and add your own, as well as on the members.
-// TODO: remove this comment header and replace it with your own
+// handles the boggle board and computations on it.
 
 #ifndef _boggle_h
 #define _boggle_h
@@ -11,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include "lexicon.h"
 
 using namespace std;
 
@@ -27,9 +24,11 @@ public:
 
 	char getCell(const int &x, const int &y) const; // returns value of board on index [y][x]
 
-	void show(); // prints the board to the console
+	void show() const; // prints the board to the console
 
-	bool isWordPossible(const string &word) const;
+	bool isWordPossible(const string &word) const; // initializes the recursive of words
+
+	vector<string> getAllPossibleWords(const vector<string> &exceptions, const Lexicon &dictionary) const; // finds all possible words on the board
 
 private:
 	vector<vector<char>> board;
@@ -40,7 +39,9 @@ private:
 	mnop
 	*/
 
-	bool isWordPossible(const string &word, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells) const;
+	bool isWordPossible(const string &word, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells) const; // checks if a word is possible
+
+	void getAllPossibleWords(const string &prefix, vector<string> &found_words, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells, const Lexicon &dictionary) const; // finds all possible words on the board
 };
 
 #endif
