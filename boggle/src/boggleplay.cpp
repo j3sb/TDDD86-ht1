@@ -1,3 +1,4 @@
+// alges694 och jonbo278
 // handles one game of boggle
 
 #include <cstdlib>
@@ -31,11 +32,34 @@ void print(vector<string> vector)
 int calcScore(vector<string> inputs)
 {
 	int sum = 0;
-	for(string input: inputs)
+	for (string input : inputs)
 	{
 		sum += input.size() - 3;
 	}
 	return sum;
+}
+
+static const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+//checks if input is of correct length and is in alphabet
+bool isInputCorrect(const string &input)
+{
+
+	// Checks so the size of input is correct
+	if (input.size() != 16)
+	{
+		return false;
+	}
+
+	// Checks so the input char's are in the alphabet
+	for (char c : input)
+	{
+		if (find(alphabet.begin(), alphabet.end(), c) == alphabet.end())
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 /*
@@ -43,17 +67,38 @@ int calcScore(vector<string> inputs)
  */
 void playOneGame(Boggle &boggle)
 {
-	boggle.setupBoard();
+
+	cout << "do you want to manually enter a board? [y/n]" << endl;
+	char input;
+	cin >> input;
+	if (input == 'y')
+	{
+
+		string board_input;
+		while (!isInputCorrect(board_input))
+		{
+			cout << "enter board (16 char): " << endl;
+			cin >> board_input;
+			transform(board_input.begin(), board_input.end(), board_input.begin(), ::toupper);
+		}
+
+		boggle.setupBoardManual(board_input);
+	}
+	else
+	{
+		boggle.setupBoardRandom();
+	}
 	boggle.show();
 
-	// get human input (we shoudl add a captcha)
 	vector<string> human_input = getHumanInput(boggle);
 
+	// convert to uppercase
 	for (string &input : human_input)
 	{
 		transform(input.begin(), input.end(), input.begin(), ::toupper);
 	}
 
+	// human turn
 	cout << "You found: ";
 	print(human_input);
 	cout << human_input.size() << " words" << endl;
@@ -61,6 +106,7 @@ void playOneGame(Boggle &boggle)
 	int human_score = calcScore(human_input);
 	cout << "your score: " << human_score;
 
+	// cpu turn
 	vector<string> cpu_input = boggle.getAllPossibleWords(human_input, dictionary);
 
 	cout << endl
@@ -68,12 +114,17 @@ void playOneGame(Boggle &boggle)
 	print(cpu_input);
 	cout << cpu_input.size() << " words!!!" << endl;
 	int cpu_score = calcScore(cpu_input);
-	cout << "my score: " << cpu_score << endl;;
+	cout << "my score: " << cpu_score << endl;
+	;
 
-	if(human_score < cpu_score){
+	// score
+	if (human_score < cpu_score)
+	{
 
-	cout << "I win >:^)" << endl;
-	}else{
+		cout << "I win >:^)" << endl;
+	}
+	else
+	{
 		cout << "you cheater you won" << endl;
 	}
 }
@@ -86,24 +137,19 @@ vector<string> getHumanInput(const Boggle &boggle)
 	vector<string> answers;
 
 	string line;
-	getline(cin, line); // wtf is that but it works (-:
+	getline(cin, line);
 	while (getline(cin, line) && line != "")
 	{
-		// cout << "what dude " << line << endl;
-		// is length okay?
-		// is word already taken?
-		// is word english
+
 		if (line.size() >= boggle.MIN_WORD_LENGTH &&
 			find(answers.begin(), answers.end(), line) == answers.end() &&
 			dictionary.contains(line))
 		{
-			// cout << "word exists in lexicon " << endl;
-			// is word possible? **
+
 			if (boggle.isWordPossible(line))
 			{
-				// add to answers
+
 				answers.push_back(line);
-				// cout << "added " << line << endl;
 			}
 		}
 		cout << "your words: ";

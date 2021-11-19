@@ -17,6 +17,9 @@
 		"string_view": "cpp",
 		"hash_map": "cpp",
 		"hash_set": "cpp",
-		"utility": "cpp"
+		"utility": "cpp",
+		"set": "cpp",
+		"map": "cpp",
+		"numbers": "cpp"
 	}
 }

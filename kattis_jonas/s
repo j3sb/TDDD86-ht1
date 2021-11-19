@@ -1,1 +1,1 @@
-g++ ./closest_sums.cpp && ./a.out
+g++ ./frosh_week.cpp && ./a.out

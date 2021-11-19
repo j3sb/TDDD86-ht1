@@ -1,3 +1,4 @@
+// alges694 och jonbo278
 // handles the boggle board and computations on it.
 
 #include <sstream>
@@ -16,31 +17,10 @@ static string CUBES[NUM_CUBES] = { // the letters on all 6 sides of every cube
 	"DISTTY", "EEGHNW", "EEINSU", "EHRTVW",
 	"EIOSST", "ELRTTY", "HIMNQU", "HLNNRZ"};
 
-static const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-// static const vector<pair<int, int>> defaultActive = {pair<int, int>}
-
-//checks if input is of correct length and is in alphabet
-bool isInputCorrect(const string &input)
+// Initializes a board with placeholder values
+void Boggle::initBoard()
 {
-	if (input.size() != 16)
-	{
-		return false;
-	}
-
-	for (char c : input)
-	{
-		if (find(alphabet.begin(), alphabet.end(), c) == alphabet.end())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-// Initializes a random board or a custom board
-void Boggle::setupBoard()
-{
+	// clear out old game (if any)
 	board.clear();
 	// initialize with dummy data
 	board = {
@@ -48,32 +28,28 @@ void Boggle::setupBoard()
 		{'5', '6', '7', '8'},
 		{'9', '0', '-', '.'},
 		{',', '*', '#', '&'}};
+}
 
-	// manual input
-	cout << "do you want to manually enter a board? [y/n]" << endl;
-	char input;
-	cin >> input;
-	if (input == 'y')
+// Builds a board based on User input
+void Boggle::setupBoardManual(const string &user_input)
+{
+	initBoard();
+
+	for (int i = 0; i < user_input.size(); i++)
 	{
-
-		string board_input;
-		while (!isInputCorrect(board_input))
-		{
-			cout << "enter board (16 char): " << endl;
-			cin >> board_input;
-			transform(board_input.begin(), board_input.end(), board_input.begin(), ::toupper);
-		}
-
-		for (int i = 0; i < board_input.size(); i++)
-		{
-			board[i / BOARD_SIZE][i % BOARD_SIZE] = board_input[i];
-		}
-
-		return;
+		board[i / BOARD_SIZE][i % BOARD_SIZE] = user_input[i];
 	}
+}
+
+// Initializes a random board or a custom board
+void Boggle::setupBoardRandom()
+{
+	initBoard();
 
 	// random input
 	shuffle(CUBES, NUM_CUBES);
+
+	// Sets random side of a cube in the board
 	for (int i = 0; i < NUM_CUBES; i++)
 	{
 		string &cube = CUBES[i];
@@ -98,6 +74,7 @@ void Boggle::show() const
 // returns all neighbours to a cell
 vector<pair<int, int>> Boggle::getNeighbours(const int &x, const int &y) const
 {
+	// find all neighbours that are inside the board
 	vector<pair<int, int>> neighbours;
 	for (int i = -1; i <= 1; i++)
 	{
@@ -123,9 +100,10 @@ char Boggle::getCell(const int &x, const int &y) const
 	return board[y][x];
 }
 
-// initializes the recursive of words
+// initializes the recursive of words. wrapper function
 bool Boggle::isWordPossible(const string &word) const
 {
+	// set activecell to all the cells of the board and call isWordPossible
 	string upper_word = word;
 	transform(upper_word.begin(), upper_word.end(), upper_word.begin(), ::toupper);
 	vector<pair<int, int>> activeCells;
@@ -145,34 +123,31 @@ bool Boggle::isWordPossible(const string &word, const vector<pair<int, int>> &ac
 {
 	char c = word[0];
 
-	// cout << "searching letter " << c << endl;
-	// cout << "active cells: ";
-	// print(activeCells);
-	// cout << "marked cells: ";
-	// print(markedCells);
-
 	if (word.size() == 1)
 	{
+		// base case
 		for (pair<int, int> cell : activeCells)
 		{
-			// cout << c << "=?" << getCell(cell.first, cell.second) << endl;
+			// compare part of the word with the board's available cells
 			if (getCell(cell.first, cell.second) == c && find(markedCells.begin(), markedCells.end(), cell) == markedCells.end())
 			{
 				return true;
 			}
 		}
-		// cout << "not found :(" << endl;
+
 		return false;
 	}
 	else
 	{
+		// find next letter in activeCells
 		for (pair<int, int> cell : activeCells)
 		{
-			// cout << c << "=?" << getCell(cell.first, cell.second) << endl;
+
 			if (getCell(cell.first, cell.second) == c &&
 				find(markedCells.begin(), markedCells.end(), cell) == markedCells.end())
 			{
-				// cout << "found letter " << c << " at " << cell.first << " - " << cell.second << endl;
+
+				// try out this branch
 				markedCells.push_back(cell);
 
 				string newWord = word.substr(1, word.size() - 1);
@@ -183,10 +158,11 @@ bool Boggle::isWordPossible(const string &word, const vector<pair<int, int>> &ac
 					return true;
 				}
 
+				// backtrack
 				markedCells.pop_back();
 			}
 		}
-		// cout << "not found :/" << endl;
+
 		return false;
 	}
 }
@@ -198,6 +174,8 @@ vector<string> Boggle::getAllPossibleWords(const vector<string> &exceptions, con
 	vector<pair<int, int>> activeCells;
 	vector<pair<int, int>> markedCells;
 	vector<string> found_words;
+
+	// sets all cells in the board to be checked
 	for (int y = 0; y < board.size(); y++)
 	{
 		for (int x = 0; x < board.size(); x++)
@@ -208,9 +186,11 @@ vector<string> Boggle::getAllPossibleWords(const vector<string> &exceptions, con
 	string prefix = "";
 	getAllPossibleWords(prefix, found_words, activeCells, markedCells, dictionary);
 
+	// Removes the words the user found from the computer's words
 	for (string exception : exceptions)
 	{
-		auto word = find(found_words.begin(), found_words.end(), exception);;
+		auto word = find(found_words.begin(), found_words.end(), exception);
+		;
 		if (word != found_words.end())
 		{
 			found_words.erase(word);
@@ -223,11 +203,13 @@ vector<string> Boggle::getAllPossibleWords(const vector<string> &exceptions, con
 // finds all possible words on the board
 void Boggle::getAllPossibleWords(const string &prefix, vector<string> &found_words, const vector<pair<int, int>> &activeCells, vector<pair<int, int>> &markedCells, const Lexicon &dictionary) const
 {
+	// if word complies with the rules of the game and is in the dictionary, add it to found_words.
 	if (prefix.size() >= 4 && dictionary.contains(prefix) && find(found_words.begin(), found_words.end(), prefix) == found_words.end())
 	{
 		found_words.push_back(prefix);
 	}
 
+	// for each activeCell, find thoses who still are a prefix to a word in the dictionary
 	for (pair<int, int> cell : activeCells)
 	{
 		if (find(markedCells.begin(), markedCells.end(), cell) == markedCells.end())
