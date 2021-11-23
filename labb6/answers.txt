@@ -1,0 +1,34 @@
+1. 
+Simulation::~Simulation():
+	Empty allTheFish and make sure that eventQueue is empty
+
+void Simulation::run ():
+	run each event in eventQueue until the queue is empty
+
+void Simulation::scheduleEvent (Event * newEvent):
+	add an even to evaluate in run();
+
+
+void Simulation::harvestTonnageNow(unsigned target,  mt19937& generator):
+	Scrap dead fish and simulate the "harvesting" of fish
+
+
+void Simulation::addFish(Fish* afish):
+	adds a fish to allTheFish
+
+2. 
+(120 000, 550), (70 000, 250), (100 000, 300)
+
+3.
+ja, den är konsistant med experimenten (Se video för förklaring!): https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+4.
+new fish i event.cpp
+
+Det blir ingen minnes läcka för att alla fiskar läggs till i allTheFish och dekonstruktorn av Simulation tömmer den med delete.
+
+new event i event.cpp och main.cpp
+varje gång en event objekt är skapad, läggs den till i eventQueue. Den töms varje gång man kallar på Simulation::run().
+
+14.
+42
