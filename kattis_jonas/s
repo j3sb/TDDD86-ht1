@@ -1,1 +1,1 @@
-g++ ./frosh_week.cpp && ./a.out
+g++ ./tour_de_france.cpp && ./a.out
