@@ -1,8 +1,5 @@
-// This is the first .h file you will edit
-// We have provided a skeleton for you,
-// but you must finish it as described in the spec.
-// Also remove these comments here and add your own, as well as on the members.
-// TODO: remove this comment header
+// alges694 och jonbo278
+// A self made vector class for storing data
 
 #ifndef MY_VECTOR_H
 #define MY_VECTOR_H
@@ -52,28 +49,22 @@ private:
 	// array
 	T *storage = new T[capacity];
 
-	void resize(unsigned new_capacity); // resizes storage
+	void resize(const unsigned &new_capacity); // resizes storage
 
 	bool needToResizeUp(); // returns whenever storage is too small to store all elements
 
 	bool needToResizeDown(); // returns whenever storage is big enough to be made smaller
 };
 
-/*
-#include <iostream>
-using namespace std;
-*/
-
 template <typename T>
 MyVector<T>::MyVector()
 {
-	// cout << "called constructor capacity: " << capacity << " noe: " << numberOfElements << endl;
 }
 
 template <typename T>
 MyVector<T>::~MyVector()
 {
-    delete [] storage;
+	delete[] storage;
 }
 
 template <typename T>
@@ -88,35 +79,37 @@ MyVector<T>::MyVector(const MyVector &other)
 template <typename T>
 MyVector<T> &MyVector<T>::operator=(const MyVector &other)
 {
+	clear();
 	for (int i = 0; i < other.numberOfElements; i++)
 	{
 		push_back(other[i]);
 	}
-	other.clear();
 }
 
 template <typename T>
 void MyVector<T>::push_back(const T &e)
 {
-	numberOfElements++;
+
 	if (needToResizeUp())
 	{
-        resize(capacity * 2);
+		// O(n)
+		// resize(capacity + 1);
+		// O(1)
+		resize(capacity * 2);
 	}
+	numberOfElements++;
 	storage[numberOfElements - 1] = e;
-
-	// cout << "element " << numberOfElements - 1 << ": " << storage[numberOfElements - 1] << " capacity: " << capacity << " noe: " << numberOfElements << endl;
 }
 
 template <typename T>
 void MyVector<T>::pop_back()
 {
 	numberOfElements--;
+
 	if (needToResizeDown())
 	{
 		resize(capacity / 2);
 	}
-	// cout << "element " << numberOfElements - 1 << ": " << storage[numberOfElements - 1] << " capacity: " << capacity << " noe: " << numberOfElements << endl;
 }
 
 template <typename T>
@@ -140,10 +133,10 @@ bool MyVector<T>::empty() const
 template <typename T>
 void MyVector<T>::clear()
 {
-    delete [] storage;
-    capacity = 1;
-    numberOfElements = 0;
-    storage = new T[capacity];
+	delete[] storage;
+	capacity = DEFAULT_CAPACITY;
+	numberOfElements = 0;
+	storage = new T[capacity];
 }
 
 template <typename T>
@@ -155,37 +148,37 @@ unsigned MyVector<T>::size() const
 template <typename T>
 T *MyVector<T>::begin()
 {
-	return storage[0];
+	return &storage[0];
 }
 
 template <typename T>
 T *MyVector<T>::end()
 {
-	return storage[numberOfElements - 1];
+	return &storage[numberOfElements];
 }
 
 template <typename T>
 bool MyVector<T>::needToResizeUp()
 {
-	return capacity < numberOfElements;
+	return capacity < numberOfElements + 1;
 }
 
 template <typename T>
 bool MyVector<T>::needToResizeDown()
 {
-	return numberOfElements < capacity / 2;
+	return numberOfElements < capacity / 4;
 }
 
 template <typename T>
-void MyVector<T>::resize(unsigned new_capacity)
+void MyVector<T>::resize(const unsigned &new_capacity)
 {
 	capacity = new_capacity;
 	T *new_storage = new T[new_capacity];
-	for (int i = 0; i < numberOfElements - 1; i++)
+	for (int i = 0; i < numberOfElements; i++)
 	{
 		new_storage[i] = storage[i];
-    }
-    delete [] storage;
+	}
+	delete[] storage;
 	storage = new_storage;
 }
 

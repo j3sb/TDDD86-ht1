@@ -1,3 +1,6 @@
+// alges694 och jonbo278
+// answers to all of your question and more
+
 1. 
 Simulation::~Simulation():
 	Empty allTheFish and make sure that eventQueue is empty
@@ -31,4 +34,8 @@ new event i event.cpp och main.cpp
 varje gång en event objekt är skapad, läggs den till i eventQueue. Den töms varje gång man kallar på Simulation::run().
 
 14.
+3-4 sekunder med O(1) i MyVector
+evigheter med O(n) i MyVector
+
+15.
 42
