@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
 
     // open file
-    string filename = "input12800.txt";
+    string filename = "input6400.txt";
     ifstream input;
     input.open(filename);
 
@@ -71,7 +71,7 @@ int main(int argc, char *argv[]) {
     // iterate through all combinations of 4 points
     for (int i = 0 ; i < N-3 ; ++i) {
         for (int j = i+1 ; j < N-2 ; ++j) {
-            for (int k = j+1 ; k < N-1 ; ++k) {
+            for (int k = j+1 ; k < N-1 ; ++k) { 
                 //only consider fourth point if first three are collinear
                 if (points.at(i).slopeTo(points.at(j)) == points.at(i).slopeTo(points.at(k))) {
                     for (int m{k+1} ; m < N ; ++m) {
@@ -90,5 +90,5 @@ int main(int argc, char *argv[]) {
          << std::chrono::duration_cast<chrono::milliseconds>(end - begin).count()
          << " milliseconds." << endl;
 
-    // return a.exec(); // start Qt event loop
+    return a.exec(); // start Qt event loop
 }

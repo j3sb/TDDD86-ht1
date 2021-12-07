@@ -11,15 +11,17 @@
     
       N       brute       sortering
  ----------------------------------
-    150		  30ms		  hehe
-    200		  70ms		  hehe
-    300		  110ms		  hehe
-    400		  130ms		  hehe
-    800		  480ms		  hehe
-   1600		  3700ms	  hehe
-   3200		  29000ms	  hehe
-   6400		  haha		  hehe
-  12800		  haha		  hehe
+    150		  30ms		  50ms
+    200		  70ms		  65ms
+    300		  110ms		  90ms
+    400		  130ms		  100ms
+    800		  480ms		  150ms
+   1600		  3700ms	  270ms
+   3200		  29000ms	  660ms
+   6400		  247102ms	  2950ms
+  12800		  1677249ms	  13200ms
+  
+such wow
 
 
 /**********************************************************************
@@ -28,6 +30,6 @@
  *
  **********************************************************************/
 
-Brute:
+Brute: O(n⁴) för att för varje loop blir det en summa av n gånger av föregående loop
 
-Sortering:
+Sortering: n² log(n), för att vi gör n gånger sorteringen
