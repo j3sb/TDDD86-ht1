@@ -1,8 +1,10 @@
 // alges694 and jonbo278
+// Implementation of Huffman compression and decompression
 
 #include "encoding.h"
 #include <queue>
 
+// creates a map with the frequency of each byte in the file
 map<int, int> buildFrequencyTable(istream &input)
 {
 	map<int, int> freqTable;
@@ -12,21 +14,11 @@ map<int, int> buildFrequencyTable(istream &input)
 	{
 		freqTable[int(c)]++;
 	}
-	freqTable[PSEUDO_EOF] = 1; // freqTable[PSEUDO_EOF]++;
+	freqTable[PSEUDO_EOF] = 1;
 	return freqTable;
 }
 
-struct secondComp
-{
-	constexpr bool operator()(
-		pair<int, int> const &a,
-		pair<int, int> const &b)
-		const noexcept
-	{
-		return a.second > b.second;
-	}
-};
-
+// simple structure to compare 2 huffmanNodes
 struct huffmanComp
 {
 	bool operator()(
@@ -38,6 +30,7 @@ struct huffmanComp
 	}
 };
 
+// returns the root of the tree used in huffmanencoding
 HuffmanNode *buildEncodingTree(const map<int, int> &freqTable)
 {
 	// first is the key (char) and second is it's frequency.
@@ -60,6 +53,7 @@ HuffmanNode *buildEncodingTree(const map<int, int> &freqTable)
 	return queue.top();
 }
 
+// prepends s to every value in map
 void prepend(const string &s, map<int, string> &map)
 {
 	auto it = map.begin();
@@ -70,6 +64,7 @@ void prepend(const string &s, map<int, string> &map)
 	}
 }
 
+// merges a and b into a
 void merge(map<int, string> &a, map<int, string> &b)
 {
 	for (pair<int, string> el : b)
@@ -78,6 +73,7 @@ void merge(map<int, string> &a, map<int, string> &b)
 	}
 }
 
+// Handles a single node
 void handleChild(HuffmanNode *&child, string value, map<int, string> &encodingMap)
 {
 	if (child->isLeaf())
@@ -92,6 +88,7 @@ void handleChild(HuffmanNode *&child, string value, map<int, string> &encodingMa
 	}
 }
 
+// map the binary representation of the huffmanTree
 map<int, string> buildEncodingMap(HuffmanNode *encodingTree)
 {
 	map<int, string> encodingMap;
@@ -105,24 +102,27 @@ map<int, string> buildEncodingMap(HuffmanNode *encodingTree)
 	return encodingMap;
 }
 
+// bits is a string containing only 0's and 1's
 void sendBits(const string &bits, obitstream &output)
-{
-	for (const auto &bit : bits)
+{ 
+	for (const char &bit : bits)algorithm
 	{
 		output.writeBit(bit - '0');
 	}
 }
 
+// Write a binary representation into obitstream
 void encodeData(istream &input, const map<int, string> &encodingMap, obitstream &output)
 {
 	char c;
-	while (input.get(c) && c != EOF)
+	while (input.get(c))
 	{
 		sendBits(encodingMap.at(int(c)), output);
 	}
 	sendBits(encodingMap.at(PSEUDO_EOF), output);
 }
 
+// Decodes a binary representation to ostream
 void decodeData(ibitstream &input, HuffmanNode *encodingTree, ostream &output)
 {
 	int bit = input.readBit();
@@ -132,10 +132,12 @@ void decodeData(ibitstream &input, HuffmanNode *encodingTree, ostream &output)
 		if (current->isLeaf())
 		{
 			char c = current->character;
-			// if(c == PSEUDO_EOF){
-			// 	// output.put(EOF);
-			// 	return;
-			// }
+			int c1 = current->character;
+			if (c1 == PSEUDO_EOF)
+			{
+				return;
+			}
+
 			output.put(c);
 			current = encodingTree;
 		}
@@ -151,6 +153,7 @@ void decodeData(ibitstream &input, HuffmanNode *encodingTree, ostream &output)
 	}
 }
 
+// converts a map<int, int> to a string (output)
 void mapToString(const map<int, int> &map, string &output)
 {
 	output.append("{");
@@ -170,12 +173,14 @@ void mapToString(const map<int, int> &map, string &output)
 	output.append("}");
 }
 
+// compresses a file using huffmanencoding
 void compress(istream &input, obitstream &output)
 {
 	map<int, int> freqTable = buildFrequencyTable(input);
 	input.clear();			  // removes any current eof/failure flags
 	input.seekg(0, ios::beg); // tells the stream to seek back to the beginning
 	HuffmanNode *encodingTree = buildEncodingTree(freqTable);
+
 	map<int, string> encodingMap = buildEncodingMap(encodingTree);
 
 	string stringMap;
@@ -189,6 +194,7 @@ void compress(istream &input, obitstream &output)
 	encodeData(input, encodingMap, output);
 }
 
+// decompresses a file that has been compressed with the compress function
 void decompress(ibitstream &input, ostream &output)
 {
 	// recreate freqTable
@@ -212,12 +218,19 @@ void decompress(ibitstream &input, ostream &output)
 		}
 		freqTable[stoi(value)] = stoi(freq);
 	}
+
 	HuffmanNode *encodingTree = buildEncodingTree(freqTable);
 
 	decodeData(input, encodingTree, output);
 }
 
+// deletes every node in a post-traversal manner
 void freeTree(HuffmanNode *node)
 {
-	// TODO: implement this function
+	if (!node->isLeaf())
+	{
+		freeTree(node->zero);
+		freeTree(node->one);
+	}
+	delete node;
 }
