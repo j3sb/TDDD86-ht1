@@ -105,7 +105,7 @@ map<int, string> buildEncodingMap(HuffmanNode *encodingTree)
 // bits is a string containing only 0's and 1's
 void sendBits(const string &bits, obitstream &output)
 { 
-	for (const char &bit : bits)algorithm
+	for (const char &bit : bits)
 	{
 		output.writeBit(bit - '0');
 	}
