@@ -155,45 +155,48 @@ void decodeData(ibitstream &input, HuffmanNode *encodingTree, ostream &output)
 	}
 }
 
-#include <bitset>
 
+// converts the huffmantree to a binary output for deeper layers
 void sendTreeToOutputHelper(const HuffmanNode *root, obitstream &output)
 {
 	if (root->isLeaf())
 	{
+		// skip EOF since it is already encoded using it's path in the tree
 		if (root->character == PSEUDO_EOF)
 		{
-			cout << "eof!";
 			return;
 		}
-		cout << "1";
+		
+		// mark as child
+		// save character
 		output.writeBit(1);
-		cout << (char) root->character;
 		output.put(root->character);
 	}
 	else
 	{
-		cout << "0";
+		// mark as internal node
+		// continues further down the childnodes of the root
 		output.writeBit(0);
 		sendTreeToOutputHelper(root->zero, output);
 		sendTreeToOutputHelper(root->one, output);
 	}
 }
 
-// converts a map<int, int> to a string (output)
+// converts the huffmantree to a binary output and EOF to corresponding path in tree
 void sendTreeToOutput(const HuffmanNode *root, string EOFencoding, obitstream &output)
 {
+	// encode EOF's path in the tree
 	// fill start with 0s
 	for (int i = 0; i < 8 - EOFencoding.length(); i++)
 	{
-		cout << "0";
 		output.writeBit(0);
 	}
-	cout << "1";
+	// mark start of path
 	output.writeBit(1);
-	cout << EOFencoding << endl;
+	// send path
 	sendBits(EOFencoding, output);
-
+	
+	// encode the rest sequentially
 	sendTreeToOutputHelper(root, output);
 }
 
@@ -206,49 +209,51 @@ void compress(istream &input, obitstream &output)
 	HuffmanNode *encodingTree = buildEncodingTree(freqTable);
 
 	map<int, string> encodingMap = buildEncodingMap(encodingTree);
-	printSideways(encodingTree);
 
 	sendTreeToOutput(encodingTree, encodingMap[PSEUDO_EOF], output);
 
 	encodeData(input, encodingMap, output);
 }
 
+
+// Creates a Huffmantree from binary input
 HuffmanNode *reconstructTreeHelper(ibitstream &input, string EOFpos)
 {
 	HuffmanNode *root;
 
+	// found EOF node
 	if(EOFpos.size() == 0){
-		cout << "eof!";
 		root = new HuffmanNode(PSEUDO_EOF, NULL, NULL, NULL);
 		return root;
 	}
 
+	// normal sequential tree decoding
 	int bit = input.readBit();
-	cout << bit;
 	if (bit == 0)
 	{
 		if (EOFpos != NOT_HERE)
 		{
+			// update eof for right child
 			if (EOFpos[0] == '0')
 			{
 				root = new HuffmanNode(NOT_A_CHAR, NULL, reconstructTreeHelper(input, EOFpos.erase(0, 1)), reconstructTreeHelper(input, NOT_HERE));
 			}
 			else
 			{
-
 				root = new HuffmanNode(NOT_A_CHAR, NULL, reconstructTreeHelper(input, NOT_HERE), reconstructTreeHelper(input, EOFpos.erase(0, 1)));
 			}
 		}
 		else
 		{
+			// "normal" case
 			root = new HuffmanNode(NOT_A_CHAR, NULL, reconstructTreeHelper(input, NOT_HERE), reconstructTreeHelper(input, NOT_HERE));
 		}
 	}
 	else
 	{
+		// leaf node
 		char c;
 		input.get(c);
-		cout << c;
 		root = new HuffmanNode(c, NULL, NULL, NULL);
 	}
 
@@ -259,6 +264,7 @@ HuffmanNode *reconstructTree(ibitstream &input)
 {
 	HuffmanNode *root;
 
+	// read first 9 bits to reconstruct EOFpos
 	int count = 0;
 	while (input.readBit() != 1)
 		count++;
@@ -269,45 +275,16 @@ HuffmanNode *reconstructTree(ibitstream &input)
 		int bit = input.readBit();
 		EOFpos += bit + '0';
 	}
-	cout << EOFpos << endl;
 
 	root = reconstructTreeHelper(input, EOFpos);
 
 	return root;
 }
 
-#include "huffmanutil.h"
-
 // decompresses a file that has been compressed with the compress function
 void decompress(ibitstream &input, ostream &output)
 {
-	// recreate freqTable
-	// map<int, int> freqTable;
-	// char c;
-
-	// string value;
-	// string freq;
-	// input.get(c);
-	// while (c != '}')
-	// {
-	// 	value = "";
-	// 	freq = "";
-	// 	while (input.get(c) && c != ':')
-	// 	{
-	// 		value += c;
-	// 	}
-	// 	while (input.get(c) && (c != ',' && c != '}'))
-	// 	{
-	// 		freq += c;
-	// 	}
-	// 	freqTable[stoi(value)] = stoi(freq);
-	// }
-
-	// HuffmanNode *encodingTree = buildEncodingTree(freqTable);
-
 	HuffmanNode *encodingTree = reconstructTree(input);
-
-	printSideways(encodingTree);
 
 	decodeData(input, encodingTree, output);
 }
